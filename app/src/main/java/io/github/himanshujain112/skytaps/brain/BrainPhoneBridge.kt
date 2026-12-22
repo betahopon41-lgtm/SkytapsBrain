@@ -220,7 +220,7 @@ private fun PhoneService.findEditableNode(hint: String): AccessibilityNodeInfo? 
             if (anyEdit == null) anyEdit = node
             if (node.isFocused) focusedEdit = node
             if (q.isNotBlank()) {
-                val combined = "${node.viewIdResourceName.orEmpty()} ${node.hintText.orEmpty()} ${node.contentDescription.orEmpty()} ${node.text.orEmpty()}".lowercase()
+                val combined = "${node.viewIdResourceName.orEmpty()} ${node.hintText?.toString().orEmpty()} ${node.contentDescription?.toString().orEmpty()} ${node.text?.toString().orEmpty()}".lowercase()
                 if (combined.contains(q)) matchEdit = node
             }
         }
