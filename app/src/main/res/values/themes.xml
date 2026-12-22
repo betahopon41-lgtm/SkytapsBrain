@@ -1,10 +1,10 @@
 <resources>
-    <style name="Theme.Skytaps" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.Skytaps" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:windowBackground">#F9F9FE</item>
-        <item name="android:colorAccent">#5345DB</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#0B0D14</item>
+        <item name="android:colorAccent">#7C5CFF</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
     <style name="Theme.Skytaps.Command" parent="Theme.Skytaps">
         <item name="android:windowIsTranslucent">true</item>

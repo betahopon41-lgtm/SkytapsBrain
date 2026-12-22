@@ -32,7 +32,8 @@ class BrainForegroundService : Service() {
         private const val NOTIFICATION_ID = 8201
         private const val ACTION_START = "io.github.himanshujain112.skytaps.brain.START"
         private const val ACTION_UPDATE = "io.github.himanshujain112.skytaps.brain.UPDATE"
-        private const val ACTION_STOP = "io.github.himanshujain112.skytaps.brain.STOP"
+        private const val ACTION_DISMISS = "io.github.himanshujain112.skytaps.brain.DISMISS"
+        private const val ACTION_USER_STOP = "io.github.himanshujain112.skytaps.brain.USER_STOP"
         private const val EXTRA_TEXT = "text"
         private const val EXTRA_STEP = "step"
 
@@ -56,7 +57,7 @@ class BrainForegroundService : Service() {
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, BrainForegroundService::class.java).setAction(ACTION_STOP)
+            val intent = Intent(context, BrainForegroundService::class.java).setAction(ACTION_DISMISS)
             runCatching { context.startService(intent) }
         }
     }
@@ -70,11 +71,20 @@ class BrainForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_STOP -> {
+            ACTION_USER_STOP -> {
                 (application as? Skytaps)?.brain?.stop()
                 runningFlow.value = false
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
+                return START_NOT_STICKY
+            }
+            ACTION_DISMISS -> {
+                // Only remove the foreground notification; never cancel a newly-started agent job.
+                if ((application as? Skytaps)?.brain?.state?.value?.running != true) {
+                    runningFlow.value = false
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                }
                 return START_NOT_STICKY
             }
             ACTION_UPDATE -> {
@@ -130,7 +140,7 @@ class BrainForegroundService : Service() {
         )
         val stopIntent = PendingIntent.getService(
             this, 2,
-            Intent(this, BrainForegroundService::class.java).setAction(ACTION_STOP),
+            Intent(this, BrainForegroundService::class.java).setAction(ACTION_USER_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)

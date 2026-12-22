@@ -30,6 +30,8 @@ class BrainAgentEngine(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var job: Job? = null
+    @Volatile
+    private var activeRunId: String = ""
     private var confirmationDeferred: CompletableDeferred<Boolean>? = null
 
     private val stateFlow = MutableStateFlow(AgentUiState())
@@ -82,6 +84,8 @@ class BrainAgentEngine(
         BrainForegroundService.start(context, trimmed)
         showStopOverlay("Starting…")
 
+        val myRunId = UUID.randomUUID().toString()
+        activeRunId = myRunId
         job = scope.launch {
             val startedAt = System.currentTimeMillis()
             var expandedPrompt = ""
@@ -204,8 +208,10 @@ class BrainAgentEngine(
                     steps, backend, startedAt, lang, config
                 )
             } finally {
-                hideStopOverlay()
-                BrainForegroundService.stop(context)
+                if (activeRunId == myRunId) {
+                    hideStopOverlay()
+                    BrainForegroundService.stop(context)
+                }
             }
         }
     }
@@ -414,6 +420,15 @@ class BrainAgentEngine(
 
         return when (action) {
             is BrainAction.OpenApp -> {
+                val lower = action.appName.trim().lowercase()
+                if (lower in setOf("settings", "setting", "सेटिंग्स", "सेटिंग")) {
+                    if (acc != null && acc.brainOpenApp(action.appName)) {
+                        return true to "Opened Settings"
+                    }
+                    if (shizuku.isConnected() && shizuku.exec("am start -a android.settings.SETTINGS") != null) {
+                        return true to "Opened Settings (Shizuku)"
+                    }
+                }
                 val ok = if (acc != null) {
                     acc.brainOpenApp(action.appName)
                 } else false
@@ -709,6 +724,7 @@ class BrainAgentEngine(
     }
 
     private fun stopInternal() {
+        activeRunId = ""
         confirmationDeferred?.complete(false)
         confirmationDeferred = null
         job?.cancel()
