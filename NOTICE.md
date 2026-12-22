@@ -19,6 +19,10 @@ On 2026-12-19, Skytaps contributors adapted the integration for the Skytaps name
 
 ## Independent code and dependencies
 
+### Skytaps Brain modifications (2026-12-22)
+
+Skytaps Brain adds an OpenPhoneUse-style agent brain loop, permanent Shizuku integration, Accessibility lifecycle hardening, persistent foreground agent service, Hindi/Hinglish/English voice control, encrypted OpenAI-compatible API settings (OpenRouter/DeepSeek/Gemini/Ollama), non-removable safety confirmations, task history, and a dark UI under `io.github.himanshujain112.skytaps.brain`. All original Skytaps and MobileRun Portal AGPL-3.0-or-later notices are preserved.
+
 Original, independent Skytaps code remains available under the [MIT license](app/src/main/assets/licenses/MIT.txt). That grant excludes the MobileRun material above and other third-party works. See the [bundled notices](app/src/main/assets/licenses/Third-party.txt) for dependency licenses and provider credits.
 
 ## Get the source

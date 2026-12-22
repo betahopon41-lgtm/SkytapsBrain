@@ -10,14 +10,21 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.himanshujain112.skytaps"
+        applicationId = "io.github.himanshujain112.skytapsbrain"
         minSdk = 30
         targetSdk = 37
-        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
-        versionName = providers.gradleProperty("versionName").orNull ?: "0.1.0"
+        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 2
+        versionName = providers.gradleProperty("versionName").orNull ?: "2.0.0-brain"
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        aidl = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -48,6 +55,8 @@ dependencies {
     implementation("com.alphacephei:vosk-android:0.3.75")
     implementation("io.github.webrtc-sdk:android:137.7151.05")
     implementation("com.google.mediapipe:tasks-audio:1.4.0")
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20261213")
 }

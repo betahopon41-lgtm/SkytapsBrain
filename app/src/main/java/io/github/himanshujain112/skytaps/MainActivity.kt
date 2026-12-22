@@ -30,6 +30,12 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import io.github.himanshujain112.skytaps.brain.BrainAgentEngine
+import io.github.himanshujain112.skytaps.brain.BrainConfigStore
+import io.github.himanshujain112.skytaps.brain.BrainHistoryStore
+import io.github.himanshujain112.skytaps.brain.BrainRoot
+import io.github.himanshujain112.skytaps.brain.BrainShizuku
+import io.github.himanshujain112.skytaps.brain.BrainVoiceController
 import io.github.himanshujain112.skytaps.chat.ChatClient
 import io.github.himanshujain112.skytaps.chat.UserNotice
 import io.github.himanshujain112.skytaps.control.PhoneService
@@ -49,6 +55,21 @@ class Skytaps : Application() {
     val gemini by lazy { GeminiClient(this) }
     val planner by lazy { Planner(this) }
     val speech by lazy { OfflineSpeech(this) }
+    val brainShizuku by lazy { BrainShizuku(this) }
+    val brain by lazy {
+        BrainAgentEngine(
+            context = this,
+            configStore = BrainConfigStore(this),
+            historyStore = BrainHistoryStore(this),
+            shizuku = brainShizuku,
+            voice = BrainVoiceController(this)
+        )
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        runCatching { brainShizuku.init() }
+    }
 }
 
 class AccountModel(application: Application) : AndroidViewModel(application) {
@@ -189,9 +210,32 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SkyTheme {
-                Box(Modifier.fillMaxSize().background(Mist).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 520.dp).fillMaxSize()) { App() }
+            var showClassic by rememberSaveable { mutableStateOf(false) }
+            val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+            if (!showClassic) {
+                BrainRoot(
+                    onRequestMic = {
+                        if (hasMic()) true
+                        else {
+                            micLauncher.launch(RECORD_AUDIO)
+                            false
+                        }
+                    },
+                    onOpenClassic = { showClassic = true }
+                )
+            } else {
+                SkyTheme {
+                    Box(Modifier.fillMaxSize().background(Mist).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+                        Column(Modifier.widthIn(max = 520.dp).fillMaxSize()) {
+                            TextButton(
+                                onClick = { showClassic = false },
+                                modifier = Modifier.padding(horizontal = 8.dp)
+                            ) {
+                                Text("← Back to Skytaps Brain")
+                            }
+                            Box(Modifier.weight(1f)) { App() }
+                        }
+                    }
                 }
             }
         }

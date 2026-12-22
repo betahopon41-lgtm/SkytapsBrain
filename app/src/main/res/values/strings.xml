@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Skytaps</string>
+    <string name="app_name">Skytaps Brain</string>
     <string name="service_description">Skytaps reads controls, navigates, taps and types in other apps. Connected tasks share visible labels with the chosen provider. With image sharing turned on, live sessions also send screen images. Tap Nimbus to stop.</string>
     <!-- MobileRun Portal, AGPL-3.0-or-later. Adapted for Skytaps on 2026-12-19. See NOTICE.md. -->
     <string name="skydive_card_title">ChatGPT Skydive</string>

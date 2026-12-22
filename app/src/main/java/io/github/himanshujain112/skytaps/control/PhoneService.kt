@@ -76,14 +76,30 @@ class PhoneService : AccessibilityService() {
         planner.selected.value == Provider.GEMINI && (handled || actionRequest || !nextUtterance)
     internal var loadingResults = false
     private var apps: Deferred<Map<AppName, ComponentName>>? = null
+    private var screenOffRegistered = false
     private val screenOff = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = dismiss()
+        override fun onReceive(context: Context, intent: Intent) {
+            // Do not crash or tear down Accessibility service on screen off; only stop live audio.
+            ListeningService.stop()
+        }
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        if (!screenOffRegistered) {
+            runCatching {
+                androidx.core.content.ContextCompat.registerReceiver(
+                    this,
+                    screenOff,
+                    IntentFilter(Intent.ACTION_SCREEN_OFF),
+                    androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
+                )
+                screenOffRegistered = true
+            }
+        }
         service.value = this
+        // Re-bind Shizuku automatically when Accessibility reconnects.
+        runCatching { (application as? Skytaps)?.brain?.shizuku?.init() }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -125,18 +141,37 @@ class PhoneService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         SkydiveService.accessibilityLost()
-        return super.onUnbind(intent)
+        if (service.value === this) {
+            service.value = null
+        }
+        runCatching { overlay.hide() }
+        // Return true so Android calls onRebind() cleanly when service reconnects.
+        return true
     }
 
-    override fun onInterrupt() = dismiss()
+    override fun onRebind(intent: Intent?) {
+        super.onRebind(intent)
+        service.value = this
+        runCatching { (application as? Skytaps)?.brain?.shizuku?.init() }
+    }
+
+    override fun onInterrupt() {
+        runCatching {
+            cancelAction()
+        }
+    }
+
     override fun onDestroy() {
         SkydiveService.accessibilityLost()
         if (service.value === this) {
             service.value = null
-            unregisterReceiver(screenOff)
         }
-        dismiss()
-        scope.cancel()
+        if (screenOffRegistered) {
+            runCatching { unregisterReceiver(screenOff) }
+            screenOffRegistered = false
+        }
+        runCatching { dismiss() }
+        runCatching { scope.cancel() }
         super.onDestroy()
     }
 
