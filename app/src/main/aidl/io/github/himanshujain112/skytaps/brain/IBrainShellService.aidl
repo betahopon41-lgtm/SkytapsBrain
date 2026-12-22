@@ -4,7 +4,7 @@
 package io.github.himanshujain112.skytaps.brain;
 
 interface IBrainShellService {
-    String exec(String command);
-    boolean isAlive();
     void destroy() = 16777114;
+    String exec(String command) = 1;
+    boolean isAlive() = 2;
 }
